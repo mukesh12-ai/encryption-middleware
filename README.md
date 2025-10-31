@@ -106,12 +106,18 @@ Store the generated Base64 key securely (for example, in a .env file or environm
 Never commit keys to source control.
 
 🧠 API Examples
-🔹 Encrypt Payload
+🔹 1. Encrypt Payload
 
-Endpoint: POST /api/encrypt
+Endpoint:
 
-Request:
+POST /api/encrypt
 
+
+Description:
+Encrypts a transaction payload using AES (for the data) and RSA (for encrypting the AES key).
+Returns the encrypted payload, AES key (RSA-encrypted), and IV (Initialization Vector).
+
+🧾 Request Example
 {
   "transactionId": "T1001",
   "amount": 250.75,
@@ -123,37 +129,57 @@ Request:
   }
 }
 
-
-Response:
-
+✅ Successful Response Example
 {
-  "encryptedData": "DFA#2390DASF234A..."
-}
-
-🔹 Decrypt Payload
-
-Endpoint: POST /api/decrypt
-
-Request:
-
-{
-  "encryptedData": "DFA#2390DASF234A..."
+  "status": "SUCCESS",
+  "encryptedData": "dY8t3JjZK6b3sdfx2W5mFWi3tN...",
+  "encryptedKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...",
+  "iv": "A7Bx6vB8D3VHgkZm"
 }
 
 
-Response:
+Explanation of Fields:
 
+Field	Description
+status	Indicates if encryption succeeded.
+encryptedData	The AES-encrypted JSON payload.
+encryptedKey	The AES key encrypted using RSA public key.
+iv	Base64-encoded Initialization Vector used for AES-GCM.
+🔹 2. Decrypt Payload
+
+Endpoint:
+
+POST /api/decrypt
+
+
+Description:
+Decrypts the provided encrypted payload using the RSA private key and AES key.
+Returns the original transaction payload as a stringified JSON object.
+
+🧾 Request Example
 {
-  "transactionId": "T1001",
-  "amount": 250.75,
-  "currency": "USD",
-  "merchantId": "M001",
-  "customer": {
-    "name": "John Doe",
-    "mobile": "9876543210"
-  }
+  "encryptedData": "dY8t3JjZK6b3sdfx2W5mFWi3tN...",
+  "encryptedKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...",
+  "iv": "A7Bx6vB8D3VHgkZm"
 }
 
+✅ Successful Response Example
+{
+  "status": "SUCCESS",
+  "decryptedData": "{\"transactionId\":\"T1001\",\"amount\":250.75,\"currency\":\"USD\",\"merchantId\":\"M001\",\"customer\":{\"name\":\"John Doe\",\"mobile\":\"9876543210\"}}"
+}
+
+
+Explanation of Fields:
+
+Field	Description
+status	SUCCESS if decryption completed successfully, otherwise ERROR.
+decryptedData	A stringified JSON payload containing the original transaction data.
+⚠️ Error Example (Tampered or Invalid Data)
+{
+  "status": "ERROR",
+  "message": "Tampering detected: AES-GCM authentication failed."
+}
 🔒 Security Notes
 
 Implements AES symmetric encryption (256-bit key length).
