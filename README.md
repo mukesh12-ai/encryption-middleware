@@ -1,169 +1,174 @@
-# 🔐 Encryption Middleware API
+🔐 Encryption Middleware API
 
-A lightweight Spring Boot middleware service that encrypts and decrypts sensitive transaction payloads before they are sent over APIs.  
-It uses modern cryptography standards and can be easily integrated into microservices or backend systems.
+A lightweight Spring Boot middleware service for encrypting and decrypting sensitive transaction payloads before transmission.
+It implements AES encryption, providing seamless integration for secure communication between backend systems or microservices.
 
----
+🚀 Features
 
-## 🚀 Features
+🔒 AES-256 encryption & decryption for data security
 
-- AES encryption/decryption for payload security
-- Simple REST API endpoints for encrypt/decrypt operations
-- Dockerized setup for quick deployment
-- Configurable secret keys and algorithms
-- Example integration with transaction payload model
+🌐 RESTful API endpoints for easy integration
 
----
+⚙️ Configurable secret keys and algorithms
 
-## 🧰 Tech Stack
+🧱 Example transaction payload structure included
 
-- Java 17
-- Spring Boot 3.x
-- Maven
-- (Optional) Docker
-- Lombok
+🐳 Docker support for fast deployment
 
----
+🧰 Tech Stack
 
-## 📂 Project Structure
+Java 17
 
+Spring Boot 3.x
+
+Maven
+
+Lombok
+
+(Optional) Docker
+
+📂 Project Structure
 encryption-middleware/
 ├── src/
-│ ├── main/
-│ │ ├── java/com/example/encryption/
-│ │ │ ├── controller/
-│ │ │ ├── model/
-│ │ │ ├── service/
-│ │ │ └── util/
-│ ├── test/
-│ │ └── java/com/example/encryption/
+│   ├── main/
+│   │   ├── java/com/example/encryption/
+│   │   │   ├── controller/
+│   │   │   ├── model/
+│   │   │   ├── service/
+│   │   │   └── util/
+│   └── test/
+│       └── java/com/example/encryption/
+│
 ├── target/
 ├── pom.xml
 ├── Dockerfile
 └── README.md
 
-yaml
-Copy code
+⚙️ Setup (Without Docker)
+🧾 Prerequisites
 
----
+Java 17 or higher
 
-## ⚙️ Setup (Without Docker)
+Maven installed and added to system PATH
 
-### Prerequisites
-- Java 17 installed
-- Maven installed and configured in PATH
+🪜 Steps
 
-### Steps
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/<your-username>/encryption-middleware.git
-   cd encryption-middleware
-Build the project:
+Clone the repository
 
-bash
-Copy code
+git clone https://github.com/mukesh12-ai/encryption-middleware.git
+cd encryption-middleware
+
+
+Build the project
+
 mvn clean package -DskipTests
-Run the application:
 
-bash
-Copy code
+
+Run the application
+
 java -jar target/encryption-middleware-1.0.0.jar
-Open your browser or Postman:
 
-arduino
-Copy code
-http://localhost:8080
+
+Access the API at →
+👉 http://localhost:8080
+
 🐳 Setup (With Docker)
-Prerequisites
+🧾 Prerequisites
+
 Docker Desktop installed and running
 
-Steps
-Build the Docker image:
+🪜 Steps
 
-bash
-Copy code
+Build the Docker image
+
 docker build -t encryption-middleware .
-Run the container:
 
-bash
-Copy code
+
+Run the container
+
 docker run -p 8080:8080 encryption-middleware
-Access the API at:
 
-arduino
-Copy code
-http://localhost:8080
+
+Access the API at →
+👉 http://localhost:8080
+
 🔑 Key Generation
-The encryption key can be generated securely using Java or OpenSSL.
-Example (Java-based):
 
-java
-Copy code
+Generate an AES-256 secret key using Java:
+
 KeyGenerator keyGen = KeyGenerator.getInstance("AES");
 keyGen.init(256);
 SecretKey secretKey = keyGen.generateKey();
 System.out.println(Base64.getEncoder().encodeToString(secretKey.getEncoded()));
-Copy the generated Base64 key and store it securely (e.g., in .env or system environment variable).
+
+
+Store the generated Base64 key securely (for example, in a .env file or environment variable).
+Never commit keys to source control.
 
 🧠 API Examples
-Encrypt Payload
-POST /api/encrypt
+🔹 Encrypt Payload
+
+Endpoint: POST /api/encrypt
 
 Request:
 
-json
-Copy code
 {
-"transactionId": "T1001",
-"amount": 250.75,
-"currency": "USD",
-"merchantId": "M001",
-"customer": {
-"name": "John Doe",
-"mobile": "9876543210"
+  "transactionId": "T1001",
+  "amount": 250.75,
+  "currency": "USD",
+  "merchantId": "M001",
+  "customer": {
+    "name": "John Doe",
+    "mobile": "9876543210"
+  }
 }
-}
+
+
 Response:
 
-json
-Copy code
 {
-"encryptedData": "DFA#2390DASF234A..."
+  "encryptedData": "DFA#2390DASF234A..."
 }
-Decrypt Payload
-POST /api/decrypt
+
+🔹 Decrypt Payload
+
+Endpoint: POST /api/decrypt
 
 Request:
 
-json
-Copy code
 {
-"encryptedData": "DFA#2390DASF234A..."
+  "encryptedData": "DFA#2390DASF234A..."
 }
+
+
 Response:
 
-json
-Copy code
 {
-"transactionId": "T1001",
-"amount": 250.75,
-"currency": "USD",
-"merchantId": "M001",
-"customer": {
-"name": "John Doe",
-"mobile": "9876543210"
+  "transactionId": "T1001",
+  "amount": 250.75,
+  "currency": "USD",
+  "merchantId": "M001",
+  "customer": {
+    "name": "John Doe",
+    "mobile": "9876543210"
+  }
 }
-}
-🔒 Security Explanation
-Uses AES symmetric encryption (256-bit key length).
 
-Secret key is not hardcoded — should be passed via environment variables or config file.
+🔒 Security Notes
 
-Sensitive customer data is encrypted before transmitting over the network.
+Implements AES symmetric encryption (256-bit key length).
 
-Decryption happens only within secure backend services.
+Secret keys should be configured via environment variables or secure config files.
 
-🧑‍💻 Author
+Sensitive fields (like customer data) are encrypted before transmission.
+
+Decryption happens only on trusted backend services.
+
+Always deploy over HTTPS in production.
+
+👨‍💻 Author
+
 Mukesh Singh
-📧 [mukeshsingh2212000@gmail.com]
-🌐 https://github.com/mukesh12-ai
+📧 mukeshsingh2212000@gmail.com
+
+🌐 GitHub: mukesh12-ai
