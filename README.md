@@ -1,18 +1,14 @@
 🔐 Encryption Middleware API
 
 A lightweight Spring Boot middleware service for encrypting and decrypting sensitive transaction payloads before transmission.
-It implements AES encryption, providing seamless integration for secure communication between backend systems or microservices.
+It implements AES-256 encryption and RSA key wrapping, ensuring secure communication between backend systems or microservices.
 
 🚀 Features
 
-🔒 AES-256 encryption & decryption for data security
-
+✅ AES-256 encryption & decryption for data security
 🌐 RESTful API endpoints for easy integration
-
 ⚙️ Configurable secret keys and algorithms
-
 🧱 Example transaction payload structure included
-
 🐳 Docker support for fast deployment
 
 🧰 Tech Stack
@@ -69,7 +65,7 @@ Run the application
 java -jar target/encryption-middleware-1.0.0.jar
 
 
-Access the API at →
+Access the API
 👉 http://localhost:8080
 
 🐳 Setup (With Docker)
@@ -89,7 +85,7 @@ Run the container
 docker run -p 8080:8080 encryption-middleware
 
 
-Access the API at →
+Access the API
 👉 http://localhost:8080
 
 🔑 Key Generation
@@ -102,20 +98,19 @@ SecretKey secretKey = keyGen.generateKey();
 System.out.println(Base64.getEncoder().encodeToString(secretKey.getEncoded()));
 
 
-Store the generated Base64 key securely (for example, in a .env file or environment variable).
+🛡️ Note:
+Store the generated Base64 key securely (e.g., in .env or environment variable).
 Never commit keys to source control.
 
 🧠 API Examples
 🔹 1. Encrypt Payload
 
 Endpoint:
-
 POST /api/encrypt
 
-
 Description:
-Encrypts a transaction payload using AES (for the data) and RSA (for encrypting the AES key).
-Returns the encrypted payload, AES key (RSA-encrypted), and IV (Initialization Vector).
+Encrypts a transaction payload using AES (for data) and RSA (for encrypting the AES key).
+Returns encrypted payload, RSA-encrypted AES key, and IV.
 
 🧾 Request Example
 {
@@ -137,23 +132,18 @@ Returns the encrypted payload, AES key (RSA-encrypted), and IV (Initialization V
   "iv": "A7Bx6vB8D3VHgkZm"
 }
 
-
-Explanation of Fields:
-
 Field	Description
-status	Indicates if encryption succeeded.
-encryptedData	The AES-encrypted JSON payload.
-encryptedKey	The AES key encrypted using RSA public key.
-iv	Base64-encoded Initialization Vector used for AES-GCM.
+status	Indicates if encryption succeeded
+encryptedData	The AES-encrypted JSON payload
+encryptedKey	The AES key encrypted using RSA public key
+iv	Base64-encoded Initialization Vector used for AES-GCM
 🔹 2. Decrypt Payload
 
 Endpoint:
-
 POST /api/decrypt
 
-
 Description:
-Decrypts the provided encrypted payload using the RSA private key and AES key.
+Decrypts the encrypted payload using the RSA private key and AES key.
 Returns the original transaction payload as a stringified JSON object.
 
 🧾 Request Example
@@ -169,28 +159,46 @@ Returns the original transaction payload as a stringified JSON object.
   "decryptedData": "{\"transactionId\":\"T1001\",\"amount\":250.75,\"currency\":\"USD\",\"merchantId\":\"M001\",\"customer\":{\"name\":\"John Doe\",\"mobile\":\"9876543210\"}}"
 }
 
-
-Explanation of Fields:
-
 Field	Description
-status	SUCCESS if decryption completed successfully, otherwise ERROR.
-decryptedData	A stringified JSON payload containing the original transaction data.
+status	SUCCESS if decryption completed successfully, otherwise ERROR
+decryptedData	A stringified JSON payload containing the original transaction data
 ⚠️ Error Example (Tampered or Invalid Data)
 {
   "status": "ERROR",
   "message": "Tampering detected: AES-GCM authentication failed."
 }
+
 🔒 Security Notes
 
-Implements AES symmetric encryption (256-bit key length).
+Implements AES-256 symmetric encryption
 
-Secret keys should be configured via environment variables or secure config files.
+Secret keys should be set via environment variables
 
-Sensitive fields (like customer data) are encrypted before transmission.
+Sensitive fields (like customer data) are always encrypted before transmission
 
-Decryption happens only on trusted backend services.
+Decryption happens only on trusted backend services
 
-Always deploy over HTTPS in production.
+Always use HTTPS in production
+
+🧾 Postman Collection
+
+You can easily test all API endpoints with Postman.
+
+Download the collection file → encryption-middleware-postman.json
+
+Open Postman → click Import → select the file
+
+Includes:
+
+POST /api/encrypt – Encrypt sample transaction data
+
+POST /api/decrypt – Decrypt previously encrypted data
+
+(Optional) POST /api/process – Full round-trip encryption/decryption flow
+
+Ensure backend is running:
+
+http://localhost:8080
 
 👨‍💻 Author
 
